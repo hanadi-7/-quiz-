@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبر نفسك COCS-213</title>
+<meta name="claude:search" content="An interactive self-test for a Computer Organization and Architecture course (COCS-213), built from a final-exam question bank. The student answers multiple-choice, fill-in-the-blank and true/false questions, presses a grade button to see a score and which answers were right, and can retry with shuffled questions. Arabic interface with English questions and Arabic translations; works like a practice exam or quiz app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8eef0);--sea:light-dark(#bfe3ee,#173847);--card:light-dark(#ffffff,#132a35);--line:light-dark(#d9d6c4,#24414f);--brown:light-dark(#a8551b,#e39a5f);--acc:#d6127e;--ok:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#c0283a,#ff7a88);--mute:light-dark(#5b6b73,#9fb2ba)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","Overpass",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea);padding:28px 16px 20px;border-bottom:3px solid var(--brown)}
+.wrap{max-width:820px;margin:0 auto}
+h1{font:800 clamp(30px,7vw,46px)/1.05 "Overpass","IBM Plex Sans Arabic",sans-serif;margin:0 0 6px}
+header p{margin:0;color:var(--mute)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tab{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab small{opacity:.7;font-weight:400}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}
+.tools label{display:flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}
+.tools input{width:20px;height:20px;accent-color:var(--acc)}
+</style>
+<header><div class="wrap">
+<h1>COCS-213 · اختبري نفسك</h1>
+<p>اختياري، أكمل الفراغ، وصح وخطأ من بنك الأسئلة. جاوبي، اضغطي «صحّحي»، وأعيدي متى ما بغيتي.</p>
+<div class="tabs" id="tabs" role="tablist"></div>
+<div class="tools"><label><input type="checkbox" id="shuf" checked> خلط ترتيب الأسئلة عند الإعادة</label><span id="best"></span></div>
+</div></header>
+
+<style>
+main{padding:16px}
+.score{display:none;margin:4px 0 16px;padding:18px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.score.on{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.score b{font:800 44px/1 "Overpass",sans-serif}
+.score .full{color:var(--ok)}
+.bar{flex:1 1 200px;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.q.ok{border-color:var(--ok)}.q.bad{border-color:var(--bad)}
+.n{font-size:13px;color:var(--brown);font-weight:600}
+.en{direction:ltr;text-align:left;font:600 17px/1.45 "Overpass",sans-serif;margin:6px 0 2px}
+.ar{color:var(--mute);margin:0 0 10px;font-size:15px}
+.opts{display:grid;gap:8px;direction:ltr}
+.opt{text-align:left;border:2px solid var(--line);background:transparent;border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer;font-family:"Overpass",sans-serif}
+.opt.sel{border-color:var(--ink);background:var(--sea)}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.opt.wrong{border-color:var(--bad);text-decoration:line-through}
+.tf{grid-template-columns:1fr 1fr}
+.fill{width:100%;direction:ltr;font-size:16px;padding:10px 12px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.fb{margin-top:10px;font-size:15px}
+.fb .y{color:var(--ok);font-weight:700}.fb .x{color:var(--bad);font-weight:700}
+.fb code{direction:ltr;unicode-bidi:isolate;font-family:"Overpass",sans-serif;font-weight:600}
+.ov{margin-top:8px;border:1.5px dashed var(--mute);background:transparent;border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px}
+.bank{position:sticky;top:0;z-index:2;background:var(--sea);border:2px solid var(--brown);border-radius:14px;padding:10px 12px;margin-bottom:14px;max-height:36vh;overflow-y:auto}
+.bh{font-size:13px;color:var(--mute);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}
+.chip{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;font:600 14px "Overpass",sans-serif}
+.chip.used{opacity:.4;text-decoration:line-through}
+.fill.focus{border-color:var(--acc)}
+.dock{position:fixed;inset-inline:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.dock .wrap{display:flex;gap:10px;align-items:center}
+.dock span{flex:1;font-size:14px;color:var(--mute)}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:48px;font-weight:700;cursor:pointer}
+.go{background:var(--acc);color:#fff}
+.re{background:var(--ink);color:var(--bg)}
+</style>
+<main><div class="wrap">
+<div class="score" id="score"></div>
+<div id="list"></div>
+</div></main>
+<div class="dock"><div class="wrap"><span id="prog">0 / 0 مجاوبة</span><button class="btn re" id="retry">أعيدي المحاولة</button><button class="btn go" id="grade">صحّحي</button></div></div>
+
+<script>
+{
+const MCQ=[
+["A computer is defined as a device that","يُعرَّف الحاسب بأنه جهاز...",["That stores data only","Accepts input and produces output without processing","Accepts input, processes it, and produces output","Performs only calculations"],2],
+["ALU performs","تقوم وحدة الحساب والمنطق (ALU) بـ...",["Control operations","Input operations","Arithmetic and logic operations","Storage operations"],2],
+["Boolean algebra is also called","يُسمّى الجبر البولياني أيضاً...",["Binary algebra","Logical algebra","Matrix algebra","Numerical algebra"],1],
+["Which circuit contains memory elements?","أي دائرة تحتوي على عناصر ذاكرة؟",["Combinational circuit","Sequential circuit","Decoder","Encoder"],1],
+["Third-generation computers introduced","قدّمت حواسيب الجيل الثالث...",["Vacuum tubes","Transistors","Integrated circuits","Microprocessors"],2],
+["Floating-point multiplication requires","يتطلب ضرب الأعداد ذات الفاصلة العائمة...",["Subtracting exponents","Ignoring exponents","Adding exponents","Multiplying exponents"],2],
+["What does the fetch cycle mean?","ماذا تعني دورة الجلب؟",["Executing an instruction","Retrieving an instruction from memory","Storing data in memory","Performing arithmetic operations"],1],
+["Which memory is closest to the processor?","أي ذاكرة هي الأقرب إلى المعالج؟",["Hard disk","Main memory","Cache memory","Registers"],3],
+["Cache memory is mainly used to store","تُستخدم الذاكرة المخبئية أساساً لتخزين...",["Unused data","Frequently used data","Deleted data","External files"],1],
+["Which replacement algorithm replaces the block that has not been used for the longest time?","أي خوارزمية استبدال تستبدل الكتلة التي لم تُستخدم لأطول فترة؟",["First In First Out (FIFO)","Least Frequently Used (LFU)","Random","Least Recently Used (LRU)"],3],
+["Which gate is known as universal gate?","أي بوابة تُعرف بالبوابة العالمية (الشاملة)؟",["AND","OR","NAND","XOR"],2],
+["Which flip-flop is known as the universal flip-flop?","أي قلّاب يُعرف بالقلّاب العالمي؟",["D flip-flop","T flip-flop","JK flip-flop","SR flip-flop"],2],
+["Which code changes only one bit between consecutive numbers?","أي شفرة يتغيّر فيها بت واحد فقط بين الأعداد المتتالية؟",["ASCII","BCD","Excess-3 Code","Gray Code"],3],
+["In memory hierarchy, as we go down","في الهرم الذاكري، كلما نزلنا للأسفل...",["Speed increases","Cost increases","Capacity increases","Access time decreases"],2],
+["Which of the following is an example of a peripheral device?","أيٌّ مما يلي مثال على جهاز طرفي؟",["Keyboard","RAM","CPU","ALU"],0],
+["The Program Counter (PC) stores","يخزّن عدّاد البرنامج (PC)...",["Current data","Next instruction address","Arithmetic result","Input data"],1],
+["An interrupt causes the processor to","المقاطعة تجعل المعالج...",["Shut down","Restart","Temporarily execute another task","Erase memory"],2],
+["Which register stores the fetched instruction?","أي مسجل يخزّن التعليمة التي تم جلبها؟",["Memory Address Register (MAR)","Memory Buffer Register (MBR)","Instruction Register (IR)","I/O Address Register (I/OAR)"],2],
+["In floating point, overflow occurs when the exponent becomes too","في الفاصلة العائمة، يحدث الفيض عندما يصبح الأس...",["Small","Large","Equal","Negative"],1],
+["In a two-level cache system, what is typically true about L1 and L2 caches?","في نظام الكاش ذي المستويين، ما الصحيح عادةً عن L1 و L2؟",["L1 is larger and slower than L2","L1 is smaller and faster than L2","L1 and L2 have the same size and speed","L2 is used only for storing instructions"],1],
+["In direct mapping, each memory block maps to","في الربط المباشر، كل كتلة من الذاكرة تُربط بـ...",["Any cache line","Two cache lines","One unique cache line","Multiple cache sets"],2],
+["In binary notation, the prefix 'Kilo' represents 2 to the power of:","في الترميز الثنائي، البادئة «كيلو» تمثل 2 مرفوعاً للأس:",["2","8","10","12"],2],
+["Which of the following is NOT a basic function of a computer?","أيٌّ مما يلي ليس من الوظائف الأساسية للحاسب؟",["Data processing","Data storage","Data movement","Data printing"],3],
+["The instruction cycle mainly consists of:","تتكوّن دورة التعليمة أساساً من:",["Read and Write","Fetch and Execute","Input and Output","Decode and Store"],1],
+["BCD representation of (523)₁₀ = ?","ما تمثيل العدد العشري (523) بنظام BCD؟",["0100 0011 0010","0011 1000 0101","0101 0010 0011","0101 0101 0111"],2],
+["Which one is an example of a sequential circuit?","أيٌّ مما يلي مثال على الدائرة التتابعية؟",["Adder","Decoder","Flip Flop","Encoder"],2],
+["In which access method is data retrieved in the same order in which it was stored?","في أي طريقة وصول تُسترجع البيانات بنفس ترتيب تخزينها؟",["Sequential Access","Direct Access","Random Access","None of these"],0],
+["In cache memory, each line includes a ______ that identifies which block is currently stored.","في الكاش، يحتوي كل سطر على ______ يحدد أي كتلة مخزنة فيه.",["Register","Tag","Buffer","Pointer"],1],
+["Moore's Law predicts","يتنبأ قانون مور بأن...",["Speed doubles every year","Transistors double every year","Memory doubles","Cost doubles"],1],
+["Which flip-flop is also called a Data or Delay flip-flop?","أي قلّاب يُسمّى قلّاب البيانات أو التأخير؟",["SR Flip-Flop","JK Flip-Flop","D Flip-Flop","T Flip-Flop"],2],
+["What is the sign bit for a negative number?","ما قيمة بت الإشارة للعدد السالب؟",["0","1","2","10"],1],
+["A normalized binary floating-point number should have how many non-zero digits before the binary point?","العدد الثنائي المطبَّع كم رقم غير صفري قبل الفاصلة؟",["Zero","One","Two","Three"],1],
+["What is the purpose of cache memory?","ما الغرض من الذاكرة المخبئية؟",["To permanently store files","To increase the speed of memory access","To replace the processor","To store backup data"],1],
+["Which of the following is an example of external memory?","أيٌّ مما يلي مثال على الذاكرة الخارجية؟",["Processor register","Cache","Main memory","Hard disk"],3],
+["Which of the following improves CPU performance?","أيٌّ مما يلي يحسّن أداء المعالج؟",["Increasing execution time","Increasing clock cycle time","Reducing CPU execution time","Increasing waiting time"],2],
+["One GHz is equal to","واحد جيجاهرتز يساوي...",["10³ cycles/second","10⁶ cycles/second","10⁹ cycles/second","10¹² cycles/second"],2],
+["Which factor directly affects CPU execution time?","أي عامل يؤثر مباشرة على زمن تنفيذ المعالج؟",["Instruction Count","CPI","Cycle Time","All of the above"],3],
+["A single-cycle processor executes","المعالج أحادي الدورة ينفّذ...",["Every instruction in one clock cycle","Every instruction in five clock cycles","Only arithmetic instructions","Instructions in parallel only"],0],
+["A major drawback of a single-cycle processor is","من أبرز عيوب المعالج أحادي الدورة...",["Very short clock cycle","Long clock cycle","No memory","No ALU"],1],
+["A multicycle processor divides instruction execution into","المعالج متعدد الدورات يقسّم تنفيذ التعليمة إلى...",["Multiple clock cycles","One clock cycle only","No clock cycles","Memory locations"],0],
+["Amdahl's Law is used to calculate","يُستخدم قانون أمدال لحساب...",["Memory capacity","Speedup after an enhancement","Number of instructions","Clock frequency only"],1],
+["Which of the following is a disadvantage of MIPS?","أيٌّ مما يلي من عيوب مقياس MIPS؟",["It is always the same for every program","It considers all instruction capabilities","It may vary between programs on the same computer","It measures memory capacity"],2],
+["If execution time decreases, computer performance","إذا قلّ زمن التنفيذ فإن أداء الحاسب...",["Decreases","Increases","Remains zero","Becomes impossible to calculate"],1],
+["What is the hexadecimal ASCII value for the digit '5'?","ما قيمة ASCII بالسداسي عشر للرقم '5'؟",["(05)₁₆","(35)₁₆","(45)₁₆","(53)₁₆"],1],
+["What is pipelining in computer architecture?","ما هو خط الأنابيب (Pipelining)؟",["Executing only one instruction at a time","Overlapping the execution of multiple tasks","Increasing the size of memory","Decreasing the number of processors"],1],
+["What is the main purpose of pipelining?","ما الغرض الرئيسي من خط الأنابيب؟",["To increase overall processing throughput","To increase file size","To reduce memory capacity","To stop instruction execution"],0],
+["In a synchronous pipeline, what is used between stages?","في خط الأنابيب المتزامن، ما الذي يُستخدم بين المراحل؟",["Printers","Keyboards","Hard disks","Clocked registers"],3],
+["What determines the clock period of a synchronous pipeline?","ما الذي يحدد زمن دورة الساعة في خط الأنابيب المتزامن؟",["Fastest stage","Average stage delay","Maximum stage delay","Number of instructions only"],2],
+["How many stages are present in the MIPS processor pipeline?","كم عدد المراحل في خط أنابيب MIPS؟",["Three","Four","Five","Six"],2],
+["What does throughput measure?","ماذا تقيس الإنتاجية (Throughput)؟",["Time required to complete one instruction only","Number of instructions completed per unit of time","Size of the processor","Memory capacity"],1],
+["What is parallel computing?","ما هي الحوسبة المتوازية؟",["Using only one processor","Using multiple computing resources simultaneously","Storing data in a single register","Executing instructions sequentially"],1],
+["Which of the following is a component of a parallel computer?","أيٌّ مما يلي من مكونات الحاسب المتوازي؟",["Hardware","System software","Application software","All of the above"],3],
+["In parallel processing, the primary goal of utilizing the hardware, system & application software is to","في المعالجة المتوازية، الهدف الأساسي من استخدام العتاد والبرمجيات هو...",["Achieve speedup","Solve problems requiring a large amount of memory","Both the above","None of the above"],2],
+["In SIMD architecture, how many control units are used to distribute the common instruction?","في SIMD، كم وحدة تحكم تُستخدم لتوزيع التعليمة المشتركة؟",["One","Two","Three","Four"],0],
+["Two memory blocks continually replace each other in the cache, causing a low hit ratio. This is called:","كتلتان تستبدلان بعضهما باستمرار في الكاش فتقل نسبة الإصابة، تُسمّى:",["Paging","Thrashing","Fragmentation","Buffering"],1],
+["How many output lines does a decoder with 2 input lines have?","كم خط إخراج لمفكك ترميز له خطّا إدخال؟",["2","3","4","8"],2],
+["Convert hexadecimal number (AD)₁₆ into decimal","حوّل (AD)₁₆ إلى العشري.",["173","850","1013","1234"],0],
+["The operation performed by each component as part of the system is referred to as","العملية التي يؤديها كل مكوّن كجزء من النظام تُسمّى...",["Structure","Function","Both a and b","None of these"],1],
+["A pipeline that uses clocked registers between stages","خط الأنابيب الذي يستخدم مسجلات مُزامنة بالساعة بين المراحل هو...",["Asynchronous pipeline","Synchronous pipeline","Sequential pipeline","None"],1],
+["A combinational circuit that performs the addition of three bits is called a","الدائرة التوافقية التي تجمع ثلاثة بتات تُسمّى...",["Half Adder","Full Adder","Decoder","Flip flop"],1],
+["The 2's complement of 10110000 is","المتمم الثنائي للعدد 10110000 هو...",["01001111","01010000","11010000","01001110"],1],
+["If the inputs of an AND gate are A = 1 and B = 0, what is the output?","إذا كانت مدخلات بوابة AND هي A=1 و B=0، فما المخرج؟",["1","0","11","Undefined"],1],
+["What is the output of an OR gate when the inputs are A = 1 and B = 0?","ما مخرج بوابة OR عندما A=1 و B=0؟",["0","1","10","Undefined"],1]
+];
+const FILL=[
+["During multiple interrupts, the ________ priority interrupt is serviced first.","عند حدوث مقاطعات متعددة، تُخدَم المقاطعة ذات الأولوية ________ أولاً.",["highest","high","الأعلى"]],
+["The von Neumann (IAS) machine is based on the ________ concept, in which data and programs share the same memory.","تعتمد آلة فون نيومان على مفهوم ________.",["stored-program","stored program","البرنامج المخزن"]],
+["When a program is implemented directly using hardware connections, it is called a ________ program.","عندما يُنفَّذ البرنامج مباشرة بتوصيلات العتاد يُسمّى برنامجاً ________.",["hardwired","hard wired"]],
+["Instruction cycle consists of ________ and ________.","تتكوّن دورة التعليمة من ________ و ________.",["fetch and execute","fetch execute","fetch & execute","execute and fetch","الجلب والتنفيذ"]],
+["________ stores data.","________ يخزّن البيانات.",["MBR","memory buffer register","memory buffer register mbr"]],
+["The first-generation computers used ________ tubes.","استخدمت حواسيب الجيل الأول الصمامات ________.",["vacuum","المفرغة"]],
+["________ is responsible for memory read/write signals, interrupt requests, and clock signals.","________ مسؤول عن إشارات القراءة/الكتابة وطلبات المقاطعة وإشارات الساعة.",["control bus","control","ناقل التحكم"]],
+["Accumulator (AC) register temporarily stores the result of ________.","مسجل المراكِم (AC) يخزّن مؤقتاً ناتج ________.",["ALU","arithmetic logic unit"]],
+["A logic gate is an electronic circuit that operates on input ________.","البوابة المنطقية دائرة إلكترونية تعمل على ________ الإدخال.",["signals","signal","إشارات"]],
+["Program Counter holds the address of the ________ instruction to be executed.","يحمل عدّاد البرنامج عنوان التعليمة ________.",["next","التالية"]],
+["The ________ bus identifies the source or destination of data.","ناقل ________ يحدد مصدر البيانات أو وجهتها.",["address","العناوين"]],
+["Two blocks that map to the same cache line and keep replacing each other cause ________.","كتلتان تُربطان بنفس سطر الكاش وتستبدلان بعضهما تسبّبان ________.",["thrashing","التخبط"]],
+["Underflow occurs when the exponent becomes too ________.","يحدث الغيض (Underflow) عندما يصبح الأس ________ جداً.",["small","صغير","صغيرا"]],
+["In floating-point multiplication, significands are ________.","في ضرب الفاصلة العائمة، الأجزاء المعنوية ________.",["multiplied","تضرب"]],
+["________ is the minimum unit of data transfer between cache and main memory.","________ هي أصغر وحدة لنقل البيانات بين الكاش والذاكرة الرئيسية.",["block","الكتلة"]],
+["A combinational circuit that performs the addition of two bits is called ________.","الدائرة التوافقية التي تجمع بتّين تُسمّى ________.",["half adder","نصف الجامع","نصف جامع"]],
+["A flip flop is a bistable sequential logic circuit that can store ________ bit of data.","القلّاب يمكنه تخزين ________ بت من البيانات.",["one","1","واحد"]],
+["The binary information stored in memory elements at any given time defines the ________ of a sequential circuit.","المعلومات المخزنة في عناصر الذاكرة تحدد ________ الدائرة التتابعية.",["state","حالة"]],
+["Computer ________ refers to how the hardware components are implemented and interconnected to realize the architecture.","________ الحاسب يشير إلى كيفية تنفيذ مكونات العتاد وربطها لتحقيق المعمارية.",["organization","organisation","تنظيم"]],
+["Cache memory is placed between CPU and ________ memory.","توضع الذاكرة المخبئية بين المعالج والذاكرة ________.",["main","الرئيسية"]],
+["________ replaces the block which has had fewest hits.","________ تستبدل الكتلة التي حصلت على أقل عدد من الإصابات.",["LFU","least frequently used"]],
+["ASCII is used for ________ representation.","يُستخدم ASCII لتمثيل ________.",["character","characters","text","الحروف"]],
+["________ is the process of representing a floating-point number so that exactly one non-zero digit appears before the point.","________ هي تمثيل عدد الفاصلة العائمة بحيث يظهر رقم واحد غير صفري قبل الفاصلة.",["normalization","normalisation","التطبيع"]],
+["Number of tasks the machine can run in a given period of time is called ________.","عدد المهام التي تنفّذها الآلة في فترة زمنية معينة يُسمّى ________.",["throughput","الإنتاجية"]],
+["CPU execution time = Instruction Count × CPI × ________.","زمن تنفيذ المعالج = عدد التعليمات × CPI × ________.",["cycle time","clock cycle time","زمن الدورة"]],
+["Clock rate is measured in ________.","يُقاس معدل الساعة بـ ________.",["hertz","hz","الهرتز"]],
+["Clock cycle time = 1 / ________.","زمن دورة الساعة = 1 / ________.",["clock rate","معدل الساعة"]],
+["________ Law is used to calculate the speedup after improving a portion of a program.","يُستخدم قانون ________ لحساب التسريع بعد تحسين جزء من البرنامج.",["amdahl's","amdahls","amdahl","أمدال"]],
+["Pipelining is the process of ________ the execution of multiple tasks.","خط الأنابيب هو عملية ________ تنفيذ عدة مهام.",["overlapping","تداخل"]],
+["A synchronous pipeline uses ________ registers between stages.","يستخدم خط الأنابيب المتزامن مسجلات ________ بين المراحل.",["clocked"]],
+["SIMD requires ________ hardware than MIMD computers.","تتطلب SIMD عتاداً ________ من MIMD.",["less","أقل"]],
+["MIMD processors can execute ________ programs on different processors.","يمكن لمعالجات MIMD تنفيذ برامج ________ على معالجات مختلفة.",["different","مختلفة"]],
+["The major disadvantage of first-generation computers was ________.","العيب الرئيسي لحواسيب الجيل الأول كان ________.",["excessive heat generation","heat generation","excessive heat","heat","توليد حرارة مفرطة"]],
+["The ________ flip-flop does not have a no-change condition.","القلّاب ________ ليس لديه حالة «عدم التغيير».",["D"]],
+["ASCII stands for American Standard Code for Information ________.","ASCII اختصار لـ «الشفرة الأمريكية القياسية لـ ________ المعلومات».",["interchange","تبادل"]],
+["A group of 4 bits is called a ________.","مجموعة من 4 بتات تُسمّى ________.",["nibble","nybble"]],
+["ALU performs ________ and logic operations.","تقوم ALU بالعمليات ________ والمنطقية.",["arithmetic","الحسابية"]],
+["________ refers to the way components of a computer are connected and related to each other.","________ تشير إلى طريقة ربط مكونات الحاسب وعلاقتها ببعضها.",["structure","البنية"]]
+];
+const TF=[
+["In Von Neumann architecture, both data and instructions are NOT stored in same memory.","في فون نيومان، لا تُخزَّن البيانات والتعليمات في نفس الذاكرة.",0],
+["The basic function performed by a computer is the execution of a program, which consists of a set of instructions stored in memory.","الوظيفة الأساسية للحاسب تنفيذ البرنامج المكوّن من تعليمات مخزنة في الذاكرة.",1],
+["Moore's Law states that the number of transistors on a chip doubles every year.","قانون مور: عدد الترانزستورات في الشريحة يتضاعف كل عام.",1],
+["BCD is a coding system where each decimal digit is represented separately by a 2-bit binary number.","BCD يمثّل كل رقم عشري بعدد ثنائي من 2 بت.",0],
+["T flip-flop toggles when T = 1.","القلّاب T يقلب حالته عندما T = 1.",1],
+["Machine language was used in the second generation.","استُخدمت لغة الآلة في الجيل الثاني.",0],
+["Interrupt is the signal that pauses the current program.","المقاطعة هي الإشارة التي توقف البرنامج الحالي مؤقتاً.",1],
+["A decoder converts n inputs into 2ⁿ outputs.","مفكك الترميز يحوّل n مدخلات إلى 2ⁿ مخرجات.",1],
+["Adder is an example of a sequential circuit.","الجامع مثال على الدائرة التتابعية.",0],
+["Transfer rate is the rate at which data can be transferred into or out of a memory unit.","معدل النقل هو معدل نقل البيانات إلى وحدة الذاكرة أو منها.",1],
+["Cache memory is slower than main memory.","الذاكرة المخبئية أبطأ من الذاكرة الرئيسية.",0],
+["Registers provide internal CPU storage.","المسجلات توفّر تخزيناً داخلياً للمعالج.",1],
+["ENIAC used transistors.","استخدم ENIAC الترانزستورات.",0],
+["A computer is a device that accepts input and processes it to get some output.","الحاسب يستقبل المدخلات ويعالجها للحصول على مخرجات.",1],
+["A bus is a communication pathway connecting two or more devices.","الناقل مسار اتصال يربط جهازين أو أكثر.",1],
+["ISA stands for Instruction Set Architecture.","ISA اختصار لمعمارية مجموعة التعليمات.",1],
+["Gray code is useful because two bits change between consecutive numbers.","شفرة جراي مفيدة لأن بتّين يتغيّران بين الأعداد المتتالية.",0],
+["A register performs arithmetic and logical operations in a computer.","المسجل يجري العمليات الحسابية والمنطقية.",0],
+["Four bits together form a nibble.","أربعة بتات تكوّن «نِبل».",1],
+["The next state of a D flip-flop depends only on the D input and is independent of the present state.","الحالة التالية للقلّاب D تعتمد فقط على D ولا تعتمد على الحالة الحالية.",1],
+["The cache contains a copy of portions of main memory.","الكاش يحتوي نسخة من أجزاء من الذاكرة الرئيسية.",1],
+["A hardware MMU translates each virtual address into a physical address in main memory.","وحدة MMU تترجم العنوان الافتراضي إلى عنوان فعلي.",1],
+["In SIMD, the same instruction operates on different data.","في SIMD، تعمل نفس التعليمة على بيانات مختلفة.",1],
+["If a processor contains multiple cores, it is referred to as a multicore processor.","المعالج بعدة أنوية يُسمّى معالجاً متعدد الأنوية.",1],
+["In the sequential access method, memory is organized into units of data called records.","في الوصول التتابعي، تُنظَّم الذاكرة في وحدات تُسمّى سجلات.",1],
+["Response time is the time taken to complete a single task.","زمن الاستجابة هو الزمن المستغرق لإكمال مهمة واحدة.",1],
+["CPI represents the average number of clock cycles per instruction.","CPI يمثّل متوسط دورات الساعة لكل تعليمة.",1],
+["All instructions require the same number of clock cycles.","جميع التعليمات تتطلب نفس عدد دورات الساعة.",0],
+["CPU cycles can be calculated by multiplying instruction count by CPI.","دورات المعالج = عدد التعليمات × CPI.",1],
+["Increasing clock rate can improve computer performance.","زيادة معدل الساعة يمكن أن تحسّن الأداء.",1],
+["A higher MIPS value always means better performance.","القيمة الأعلى لـ MIPS تعني دائماً أداءً أفضل.",0],
+["A single-cycle processor uses a different clock cycle for each instruction type.","المعالج أحادي الدورة يستخدم دورة مختلفة لكل نوع تعليمة.",0],
+["In a single-cycle processor, the longest instruction determines the clock cycle time.","في أحادي الدورة، أطول تعليمة تحدد زمن الدورة.",1],
+["A multicycle processor divides instruction execution into several steps.","المعالج متعدد الدورات يقسّم التنفيذ إلى عدة خطوات.",1],
+["A computer cannot have a single MIPS rating for all programs.","لا يمكن أن يكون للحاسب تقييم MIPS واحد لكل البرامج.",1],
+["Sequential execution completes multiple tasks simultaneously.","التنفيذ التتابعي ينجز عدة مهام في نفس الوقت.",0],
+["Pipelining improves the throughput of a processor.","خط الأنابيب يحسّن إنتاجية المعالج.",1],
+["Pipelining always reduces the latency of a single instruction.","خط الأنابيب يقلل دائماً زمن تأخير التعليمة الواحدة.",0],
+["A synchronous pipeline uses clocked registers between stages.","خط الأنابيب المتزامن يستخدم مسجلات مُزامنة بالساعة.",1],
+["The fastest pipeline stage determines the clock period.","أسرع مرحلة هي التي تحدد زمن دورة الساعة.",0],
+["Balanced pipeline stages have approximately equal delays.","المراحل المتوازنة لها تأخيرات متساوية تقريباً.",1],
+["The MIPS pipeline contains seven stages.","خط أنابيب MIPS يحتوي على سبع مراحل.",0],
+["Parallel computing uses multiple computing resources simultaneously.","الحوسبة المتوازية تستخدم عدة موارد في نفس الوقت.",1],
+["MIMD processors can execute same instructions on different data.","معالجات MIMD تنفّذ نفس التعليمات على بيانات مختلفة.",0],
+["During floating-point addition, the exponents must be equal before adding the significands.","في جمع الفاصلة العائمة يجب أن تتساوى الأسس قبل الجمع.",1],
+["An AND gate produces an output of 1 when one input is 1 and the other is 0.","بوابة AND تعطي 1 عندما يكون أحد المدخلين 1 والآخر 0.",0],
+["An OR gate produces an output of 1 when at least one input is 1.","بوابة OR تعطي 1 عندما يكون مدخل واحد على الأقل 1.",1]
+];
+const ITEMS=[
+...MCQ.map((m,i)=>({id:'m'+i,t:'m',k:i+1,q:m[0],ar:m[1],o:m[2],c:m[3]})),
+...FILL.map((f,i)=>({id:'f'+i,t:'f',k:i+1,q:f[0],ar:f[1],a:f[2]})),
+...TF.map((f,i)=>({id:'t'+i,t:'t',k:i+1,q:f[0],ar:f[1],c:f[2]}))];
+const BY=Object.fromEntries(ITEMS.map(x=>[x.id,x]));
+const TABS=[['m','اختياري'],['f','أكمل الفراغ'],['t','صح وخطأ'],['all','الكل']];
+const LBL={m:'اختياري',f:'فراغ',t:'صح/خطأ'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[\u064B-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^\s*(the|a|an|ال)\s+/,'').replace(/[^a-z0-9\u0621-\u064A']+/g,' ').trim();
+const tight=s=>norm(s).replace(/[\s']/g,'').replace(/^ال/,'');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ids=t=>ITEMS.filter(x=>t==='all'||x.t===t).map(x=>x.id);
+
+let S;
+function fresh(){return{tab:'m',ans:{},ov:{},graded:{},order:{m:ids('m'),f:ids('f'),t:ids('t'),all:shuffle(ids('all'))}}}
+function correct(x){
+  const v=S.ans[x.id];
+  if(x.t==='f'){if(S.ov[x.id])return true;if(!v)return false;const n=tight(v);return x.a.some(a=>tight(a)===n)}
+  return v!==undefined&&+v===x.c;
+}
+function answered(x){const v=S.ans[x.id];return x.t==='f'?!!(v&&v.trim()):v!==undefined}
+
+function renderTabs(){
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${n} <small>${ids(k).length}</small></button>`).join('');
+}
+function body(x,g){
+  if(x.t==='m'){
+    return `<div class="opts">${x.o.map((o,i)=>{let c='opt';const sel=S.ans[x.id]!==undefined&&+S.ans[x.id]===i;if(sel)c+=' sel';if(g){if(i===x.c)c+=' right';else if(sel)c+=' wrong'}return `<button class="${c}" data-id="${x.id}" data-v="${i}" ${g?'disabled':''}>${'abcd'[i]}) ${esc(o)}</button>`}).join('')}</div>`;
+  }
+  if(x.t==='t'){
+    return `<div class="opts tf">${[[1,'True · صح'],[0,'False · خطأ']].map(([v,l])=>{let c='opt';const sel=S.ans[x.id]!==undefined&&+S.ans[x.id]===v;if(sel)c+=' sel';if(g){if(v===x.c)c+=' right';else if(sel)c+=' wrong'}return `<button class="${c}" data-id="${x.id}" data-v="${v}" ${g?'disabled':''}>${l}</button>`}).join('')}</div>`;
+  }
+  return `<input class="fill" id="in-${x.id}" data-id="${x.id}" value="${esc(S.ans[x.id]||'')}" placeholder="اكتبي الإجابة بالإنجليزي" autocomplete="off" autocapitalize="off" spellcheck="false" ${g?'disabled':''}>`;
+}
+function fb(x){
+  const ok=correct(x);
+  const ans=x.t==='m'?`${'abcd'[x.c]}) ${x.o[x.c]}`:x.t==='t'?(x.c?'True · صح':'False · خطأ'):x.a[0];
+  let h=`<div class="fb">${ok?'<span class="y">صح ✓</span>':`<span class="x">${answered(x)?'خطأ ✗':'ما جاوبتي'}</span>`} — الإجابة: <code>${esc(ans)}</code></div>`;
+  if(x.t==='f'&&answered(x)&&!ok)h+=`<button class="ov" data-ov="${x.id}">إجابتي صح بس بصيغة ثانية</button>`;
+  if(x.t==='f'&&S.ov[x.id])h+=`<button class="ov" data-unov="${x.id}">تراجعي عن اعتبارها صح</button>`;
+  return h;
+}
+function render(){
+  renderTabs();
+  const g=!!S.graded[S.tab];
+  const list=S.order[S.tab].map(id=>BY[id]);
+  const fills=list.filter(x=>x.t==='f');
+  let bank='';
+  if(fills.length){
+    if(!S.bank||S.bank.tab!==S.tab||S.bank.w.length!==fills.length)S.bank={tab:S.tab,w:shuffle(fills.map(x=>x.a[0]))};
+    const used=new Set(Object.entries(S.ans).filter(([k,v])=>k[0]==='f'&&v).map(([k,v])=>tight(v)));
+    bank=`<div class="bank"><div class="bh">الكلمات · اضغطي على الفراغ ثم على الكلمة</div><div class="chips">${S.bank.w.map(w=>`<button class="chip${used.has(tight(w))?' used':''}" data-w="${esc(w)}" ${g?'disabled':''}>${esc(w)}</button>`).join('')}</div></div>`;
+  }
+  $('list').innerHTML=bank+list.map((x,i)=>`<article class="q${g?(correct(x)?' ok':' bad'):''}" id="q-${x.id}"><div class="n">${i+1} · ${LBL[x.t]} ${x.k}</div><p class="en">${esc(x.q)}</p><p class="ar">${esc(x.ar)}</p>${body(x,g)}${g?fb(x):''}</article>`).join('');
+  score();prog();
+}
+function score(){
+  const el=$('score'),g=S.graded[S.tab];
+  if(!g){el.className='score';el.innerHTML='';return}
+  const list=S.order[S.tab].map(id=>BY[id]),n=list.length,c=list.filter(correct).length,p=Math.round(c/n*100);
+  el.className='score on';
+  el.innerHTML=`<b class="${c===n?'full':''}">${c} / ${n}</b><div class="bar"><i style="width:${p}%"></i></div><div>${c===n?'كاملة! ما شاء الله 🎉':`${p}% · راجعي اللي بالأحمر وأعيدي`}</div>`;
+  try{const k='cocs213-best-'+S.tab,b=+localStorage.getItem(k)||0;if(p>b)localStorage.setItem(k,p)}catch(e){}
+  best();
+}
+function best(){
+  try{const b=localStorage.getItem('cocs213-best-'+S.tab);$('best').textContent=b?`أفضل نتيجة لك هنا: ${b}%`:''}catch(e){$('best').textContent=''}
+}
+function prog(){
+  const list=S.order[S.tab].map(id=>BY[id]);
+  $('prog').textContent=`${list.filter(answered).length} / ${list.length} مجاوبة`;
+}
+function snap(){try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-v],[data-ov],[data-unov]');
+  if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;render();best();scrollTo(0,0)}
+  else if(t.dataset.v!==undefined){const id=t.dataset.id;if(S.graded[S.tab])return;S.ans[id]=+t.dataset.v;const x=BY[id],a=document.getElementById('q-'+id);a.querySelector('.opts').outerHTML=body(x,false);prog()}
+  else if(t.dataset.ov){S.ov[t.dataset.ov]=1;render()}
+  else if(t.dataset.unov){delete S.ov[t.dataset.unov];render()}
+  snap();
+});
+let last=null;
+function marks(){const used=new Set(Object.entries(S.ans).filter(([k,v])=>k[0]==='f'&&v).map(([k,v])=>tight(v)));document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('used',used.has(tight(c.dataset.w))))}
+document.addEventListener('focusin',e=>{if(e.target.classList?.contains('fill')){document.querySelectorAll('.fill.focus').forEach(f=>f.classList.remove('focus'));last=e.target.dataset.id;e.target.classList.add('focus')}});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-w]');if(!c||S.graded[S.tab])return;
+  const fs=[...document.querySelectorAll('.fill')];
+  let inp=last&&document.getElementById('in-'+last);
+  if(!inp)inp=fs.find(f=>!f.value.trim());
+  if(!inp)return;
+  inp.value=c.dataset.w;S.ans[inp.dataset.id]=inp.value;
+  const nx=fs.slice(fs.indexOf(inp)+1).find(f=>!f.value.trim());
+  document.querySelectorAll('.fill.focus').forEach(f=>f.classList.remove('focus'));
+  if(nx){last=nx.dataset.id;nx.classList.add('focus')}else{last=inp.dataset.id;inp.classList.add('focus')}
+  marks();prog();snap();
+});
+document.addEventListener('input',e=>{const id=e.target.dataset?.id;if(!id)return;S.ans[id]=e.target.value;marks();prog();snap()});
+$('grade').addEventListener('click',()=>{S.graded[S.tab]=true;render();scrollTo({top:0,behavior:'smooth'});snap()});
+$('retry').addEventListener('click',()=>{
+  const cur=ids(S.tab);cur.forEach(id=>{delete S.ans[id];delete S.ov[id]});
+  for(const k of Object.keys(S.graded))if(k===S.tab||k==='all'||S.tab==='all')delete S.graded[k];
+  S.bank=null;last=null;
+  if($('shuf').checked)S.order[S.tab]=shuffle(cur);else if(S.tab!=='all')S.order[S.tab]=cur;
+  render();scrollTo({top:0,behavior:'smooth'});snap();
+});
+function start(d){try{S=d&&d.order&&d.ans?d:fresh();render();best()}catch(e){S=fresh();render()}}
+start(null);
+try{const h=window.claude&&window.claude.hot;if(h&&h.ready)h.ready(d=>{if(d&&d.order)start(d)});}catch(e){}
+}
+</script>
+</body>
+</html>
